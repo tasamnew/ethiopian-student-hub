@@ -1,0 +1,247 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 68px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+
+.logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, #2457e6, #7c3aed);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-weight: 800;
+  color: var(--text-h);
+  font-size: 16.5px;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+.brandName span {
+  color: var(--primary);
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.navLink {
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: none;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.navLink:hover {
+  color: var(--text-h);
+  background: var(--surface-2);
+}
+
+.adminLink {
+  color: var(--green);
+}
+
+.adminLink:hover {
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+.iconBtn {
+  width: 38px;
+  height: 38px;
+}
+
+.iconBtn {
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.iconBtn:hover {
+  color: var(--primary);
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+}
+
+.authArea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.userChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.userChip:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2457e6, #7c3aed);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.userName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-h);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuBtn {
+  display: none;
+}
+
+.mobileNav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .nav {
+    display: none;
+  }
+
+  .menuBtn {
+    display: grid;
+  }
+
+  .mobileNav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px clamp(16px, 4vw, 28px) 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobileLink {
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+  }
+
+  .mobileLink:hover {
+    background: var(--surface-2);
+    color: var(--text-h);
+  }
+
+  .mobileAuth {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobilePrimary {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    background: var(--primary);
+    color: var(--primary-contrast);
+    border: none;
+    transition: filter 0.18s ease;
+  }
+
+  .mobilePrimary:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 480px) {
+  .brandName {
+    font-size: 15px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .userName {
+    display: none;
+  }
+
+  .userChip {
+    padding-right: 6px;
+  }
+
+  .authArea .btn-primary {
+    padding-inline: 12px;
+  }
+}

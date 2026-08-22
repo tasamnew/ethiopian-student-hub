@@ -1,0 +1,173 @@
+.header {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  padding-right: 42px;
+}
+
+.tile {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.uniTile {
+  background: var(--uni-soft);
+  color: var(--uni);
+}
+
+.tvetTile {
+  background: var(--tvet-soft);
+  color: var(--tvet);
+}
+
+.name {
+  font-size: clamp(20px, 3vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  margin-bottom: 9px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.metaChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.body {
+  display: grid;
+  gap: 26px;
+  margin-top: 26px;
+}
+
+.blockTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15.5px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: var(--text-h);
+}
+
+.text {
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.programList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.listItem,
+.reqItem {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.reqList {
+  display: grid;
+  gap: 8px;
+}
+
+.checkIcon {
+  color: var(--green);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.duration {
+  margin-top: 12px;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.duration svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.contactGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.contactItem {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+.contactItem svg {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.contactLabel {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.contactValue {
+  color: var(--text-h);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.contactValue a:hover {
+  color: var(--primary);
+}
+
+.actions {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

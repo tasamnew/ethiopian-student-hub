@@ -1,0 +1,60 @@
+.section {
+  scroll-margin-top: 90px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.headIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.uni .headIcon {
+  background: var(--uni-soft);
+  color: var(--uni);
+}
+
+.tvet .headIcon {
+  background: var(--tvet-soft);
+  color: var(--tvet);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 21.5px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.tagline {
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.countPill,
+.head > span:last-child {
+  margin-left: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
