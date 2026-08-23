@@ -7,9 +7,11 @@ import RegisterPage from './pages/RegisterPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
+import AiAssistant from './components/ai/AiAssistant.jsx'
 import { useTheme } from './hooks/useTheme.js'
 import { useAuth } from './hooks/useAuth.js'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { isNativeApp, requestCloseAiAssistant } from './lib/native.js'
 import './App.css'
 
 export default function App() {
@@ -23,12 +25,28 @@ export default function App() {
 function AppShell() {
   const { theme, toggleTheme } = useTheme()
   const { user, initializing, isAdmin, profileLoading } = useAuth()
-  const [requestedView, setRequestedView] = useState('home')
+  // Real routes live in the pathname (/admin); every other view is state-only.
+  const [requestedView, setRequestedView] = useState(() =>
+    window.location.pathname === '/admin' ? 'admin' : 'home',
+  )
   const pendingHashRef = useRef(null)
 
   const navigate = useCallback((nextView, options = {}) => {
     if (options.hash) pendingHashRef.current = options.hash
     setRequestedView(nextView)
+    if (nextView === 'admin') {
+      if (window.location.pathname !== '/admin') window.history.pushState({}, '', '/admin')
+    } else if (window.location.pathname === '/admin') {
+      window.history.pushState({}, '', '/')
+    }
+  }, [])
+
+  useEffect(() => {
+    function handlePopState() {
+      setRequestedView(window.location.pathname === '/admin' ? 'admin' : 'home')
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
   let view = requestedView
@@ -42,6 +60,16 @@ function AppShell() {
       else if (!profileLoading && !isAdmin) view = 'dashboard'
     }
   }
+
+  // When a non-admin is redirected away from /admin, keep the URL in sync.
+  const adminDenied =
+    !initializing && !profileLoading && requestedView === 'admin' && (!user || !isAdmin)
+
+  useEffect(() => {
+    if (adminDenied && window.location.pathname === '/admin') {
+      window.history.replaceState({}, '', '/')
+    }
+  }, [adminDenied])
 
   useEffect(() => {
     if (view !== 'home') {
@@ -64,6 +92,29 @@ function AppShell() {
     event.preventDefault()
     navigate('home', { hash: anchor.getAttribute('href').slice(1) })
   }
+
+  // Android hardware back button (native app only): close the AI panel first,
+  // then leave inner views, and only exit when on the home view.
+  useEffect(() => {
+    if (!isNativeApp()) return undefined
+    let subscription = null
+    let disposed = false
+    import('@capacitor/app').then(({ App: CapApp }) => {
+      if (disposed) return
+      CapApp.addListener('backButton', () => {
+        if (requestCloseAiAssistant()) return
+        if (view !== 'home') navigate('home')
+        else CapApp.exitApp()
+      }).then((sub) => {
+        if (disposed) sub.remove()
+        else subscription = sub
+      })
+    })
+    return () => {
+      disposed = true
+      subscription?.remove()
+    }
+  }, [view, navigate])
 
   return (
     <div className="app-shell" onClick={handleShellClick}>
@@ -98,6 +149,7 @@ function AppShell() {
           ) : null)}
       </main>
       <Footer />
+      <AiAssistant />
     </div>
   )
 }

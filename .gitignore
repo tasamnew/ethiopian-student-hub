@@ -24,3 +24,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Keep the env template, ignore only real env files
+!.env.example
+.vercel
+.env*
+
+# Android release signing (never commit)
+android/keystore.properties
+android/app/*.keystore
+
+# Built APKs stay out of git
+*.apk

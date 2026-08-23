@@ -1,0 +1,149 @@
+.banner {
+  background: linear-gradient(135deg, var(--green-soft), transparent 70%);
+  border: 1px solid color-mix(in srgb, var(--green) 35%, var(--border));
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bannerHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bannerIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--green);
+  color: #fff;
+}
+
+.bannerTitle {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-h);
+  margin: 0;
+}
+
+.bannerSub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
+.loading {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.item.critical {
+  border-left-color: var(--danger);
+}
+
+.item.important {
+  border-left-color: #f59e0b;
+}
+
+.item.normal {
+  border-left-color: var(--green);
+}
+
+.itemHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.priorityBadge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.priorityBadge.critical {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.priorityBadge.important {
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  color: #b45309;
+}
+
+.priorityBadge.normal {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.itemTitle {
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-h);
+  min-width: 0;
+}
+
+.itemDate {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.itemBody {
+  padding: 0 14px 14px;
+}
+
+.itemImage {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.itemBody p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-h);
+  white-space: pre-line;
+}

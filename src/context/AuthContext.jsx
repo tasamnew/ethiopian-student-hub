@@ -27,6 +27,11 @@ function normalizeAuthError(error) {
 const PROFILE_FIELDS =
   'id, email, full_name, role, created_at, avatar_url, institution, department, study_level, city, bio, skills, interests, phone'
 
+// Email links must open the real site. Inside the Capacitor app the WebView
+// origin is "http(s)://localhost", which Supabase does not allow as a
+// redirect target - so app builds set VITE_SITE_URL to the deployed URL.
+const SITE_ORIGIN = import.meta.env.VITE_SITE_URL?.trim().replace(/\/+$/, '') || window.location.origin
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [initializing, setInitializing] = useState(isSupabaseConfigured)
@@ -106,7 +111,7 @@ export function AuthProvider({ children }) {
       password,
       options: {
         data: { full_name: fullName.trim() },
-        emailRedirectTo: `${window.location.origin}/`,
+        emailRedirectTo: `${SITE_ORIGIN}/`,
       },
     })
     if (error) throw normalizeAuthError(error)

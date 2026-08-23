@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ethiopian Student Hub</string>
+    <string name="title_activity_main">Ethiopian Student Hub</string>
+    <string name="package_name">com.ethiopianstudenthub.app</string>
+    <string name="custom_url_scheme">com.ethiopianstudenthub.app</string>
+</resources>

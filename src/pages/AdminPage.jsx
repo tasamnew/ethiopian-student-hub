@@ -1,108 +1,100 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import AuthLayout from '../components/auth/AuthLayout.jsx'
+import UserManagement from '../components/admin/UserManagement.jsx'
+import AdminContentManager from '../components/admin/AdminContentManager.jsx'
 import FormAlert from '../components/form/FormAlert.jsx'
-import { SearchIcon, ShieldIcon, UsersIcon } from '../components/icons.jsx'
-import { getInitials } from '../utils/user.js'
+import {
+  FileTextIcon,
+  FlagIcon,
+  LayoutDashboardIcon,
+  MegaphoneIcon,
+  ShieldIcon,
+  UsersIcon,
+} from '../components/icons.jsx'
 import { useAuth } from '../hooks/useAuth.js'
-import { getSupabase } from '../lib/supabaseClient.js'
-import styles from './AdminPage.module.css'
+import { isSupabaseConfigured, getSupabase } from '../lib/supabaseClient.js'
+import styles from '../components/admin/admin.module.css'
 
-const PAGE_SIZE = 50
-const SEARCH_DELAY_MS = 350
-
-function sanitizeSearchTerm(term) {
-  // PostgREST `or=` syntax treats commas/parens as separators; strip them.
-  return term.trim().replace(/[%_(),\\]/g, '')
+const POST_CONFIG = {
+  table: 'posts',
+  singular: 'post',
+  plural: 'posts',
+  title: 'Posts',
+  searchPlaceholder: 'Search posts by title…',
+  badgeField: 'category',
+  badgeLabel: 'Category',
+  fields: [
+    { name: 'title', label: 'Title', type: 'text', required: true, maxLength: 160 },
+    {
+      name: 'category',
+      label: 'Category',
+      type: 'select',
+      default: 'general',
+      options: [
+        { value: 'general', label: 'General' },
+        { value: 'scholarships', label: 'Scholarships' },
+        { value: 'exams', label: 'Exams' },
+        { value: 'events', label: 'Events' },
+        { value: 'careers', label: 'Careers' },
+      ],
+    },
+    { name: 'image_url', label: 'Image (optional)', type: 'image' },
+    {
+      name: 'content',
+      label: 'Content',
+      type: 'textarea',
+      required: true,
+      rows: 9,
+      maxLength: 50000,
+    },
+  ],
 }
 
-function formatDate(value) {
-  if (!value) return '—'
-  return new Date(value).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
+const ANNOUNCEMENT_CONFIG = {
+  table: 'announcements',
+  singular: 'announcement',
+  plural: 'announcements',
+  title: 'Announcements',
+  searchPlaceholder: 'Search announcements by title…',
+  badgeField: 'priority',
+  badgeLabel: 'Priority',
+  fields: [
+    { name: 'title', label: 'Title', type: 'text', required: true, maxLength: 160 },
+    {
+      name: 'priority',
+      label: 'Priority',
+      type: 'select',
+      default: 'normal',
+      options: [
+        { value: 'normal', label: 'Normal' },
+        { value: 'important', label: 'Important' },
+        { value: 'critical', label: 'Critical' },
+      ],
+    },
+    { name: 'image_url', label: 'Image (optional)', type: 'image' },
+    {
+      name: 'body',
+      label: 'Content',
+      type: 'textarea',
+      required: true,
+      rows: 7,
+      maxLength: 10000,
+    },
+  ],
 }
+
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboardIcon },
+  { id: 'users', label: 'Users', icon: UsersIcon },
+  { id: 'posts', label: 'Posts', icon: FileTextIcon },
+  { id: 'announcements', label: 'Announcements', icon: MegaphoneIcon },
+]
 
 export default function AdminPage({ onNavigate }) {
-  const { user, isAdmin } = useAuth()
-  // null rows = first load still running; afterwards previous rows stay visible.
-  const [users, setUsers] = useState(null)
-  const [totalUsers, setTotalUsers] = useState(0)
-  const [error, setError] = useState('')
-  const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
-  const [savingId, setSavingId] = useState(null)
-  const searchTimerRef = useRef(null)
+  const { isAdmin } = useAuth()
+  const [activeTab, setActiveTab] = useState('overview')
 
-  useEffect(() => {
-    searchTimerRef.current = setTimeout(() => {
-      setSearch(sanitizeSearchTerm(searchInput))
-    }, SEARCH_DELAY_MS)
-    return () => clearTimeout(searchTimerRef.current)
-  }, [searchInput])
-
-  useEffect(() => {
-    if (!isAdmin) return undefined
-
-    let active = true
-
-    let query = getSupabase()
-      .from('profiles')
-      .select('*', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .limit(PAGE_SIZE)
-
-    if (search) {
-      query = query.or(`email.ilike.%${search}%,full_name.ilike.%${search}%`)
-    }
-
-    query.then(({ data, count, error: fetchError }) => {
-      if (!active) return
-      if (fetchError) {
-        setError(fetchError.message || 'Could not load users.')
-      } else {
-        setError('')
-        setUsers(data ?? [])
-        setTotalUsers(count ?? data?.length ?? 0)
-      }
-    })
-
-    return () => {
-      active = false
-    }
-  }, [isAdmin, search])
-
-  const changeRole = useCallback(async (targetUser, nextRole) => {
-    const previousRole = targetUser.role
-    if (previousRole === nextRole) return
-
-    setSavingId(targetUser.id)
-    setError('')
-    // Optimistic update; rolled back if RLS rejects the write.
-    setUsers((current) =>
-      current.map((row) => (row.id === targetUser.id ? { ...row, role: nextRole } : row)),
-    )
-
-    try {
-      const { error: updateError } = await getSupabase()
-        .from('profiles')
-        .update({ role: nextRole })
-        .eq('id', targetUser.id)
-      if (updateError) throw updateError
-    } catch (roleError) {
-      setUsers((current) =>
-        current.map((row) =>
-          row.id === targetUser.id ? { ...row, role: previousRole } : row,
-        ),
-      )
-      setError(roleError.message || 'Could not update the role. Please try again.')
-    } finally {
-      setSavingId(null)
-    }
-  }, [])
-
-  if (!user || !isAdmin) return null
+  if (!isAdmin) return null
 
   return (
     <AuthLayout
@@ -113,7 +105,7 @@ export default function AdminPage({ onNavigate }) {
           Admin Dashboard
         </span>
       }
-      subtitle="Manage members and roles for the Ethiopian Student Hub."
+      subtitle="Manage members and content for the Ethiopian Student Hub."
       onGoHome={() => onNavigate('home')}
       footer={
         <button type="button" className="auth-switch" onClick={() => onNavigate('home')}>
@@ -121,104 +113,125 @@ export default function AdminPage({ onNavigate }) {
         </button>
       }
     >
-      <section aria-label="Overview" className={styles.statsGrid}>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>
-            <UsersIcon size={20} />
-          </span>
-          <div>
-            <span className={styles.statLabel}>Total users</span>
-            <span className={styles.statValue}>{totalUsers}</span>
-          </div>
-        </div>
-      </section>
+      <nav className={styles.tabsRow} aria-label="Admin sections">
+        {TABS.map((tab) => {
+          const IconComponent = tab.icon
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              className={`${styles.tabBtn} ${activeTab === tab.id ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
+            >
+              <IconComponent size={16} />
+              {tab.label}
+            </button>
+          )
+        })}
+      </nav>
 
-      {error && <FormAlert variant="danger">{error}</FormAlert>}
-
-      <section aria-label="Members" className={styles.membersSection}>
-        <div className={styles.toolbar}>
-          <h2 className={styles.sectionTitle}>Members</h2>
-          <label className={styles.searchBox}>
-            <SearchIcon size={16} />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search by email or name…"
-              aria-label="Search users by email or name"
-            />
-          </label>
-        </div>
-
-        {users === null ? (
-          <p className={styles.note} role="status">
-            Loading users…
-          </p>
-        ) : users.length === 0 ? (
-          <p className={styles.note}>
-            {search ? <>No users match “{search}”.</> : 'No registered users yet.'}
-          </p>
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">User</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Registered</th>
-                  <th scope="col">Role</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((row) => {
-                  const isSelf = row.id === user.id
-                  return (
-                    <tr key={row.id}>
-                      <td data-label="User">
-                        <span className={styles.userCell}>
-                          <span className={styles.avatar} aria-hidden="true">
-                            {getInitials(row.full_name || row.email || '?')}
-                          </span>
-                          <span className={styles.userName}>{row.full_name || '—'}</span>
-                        </span>
-                      </td>
-                      <td data-label="Email">{row.email || '—'}</td>
-                      <td data-label="Registered">{formatDate(row.created_at)}</td>
-                      <td data-label="Role">
-                        <span className={styles.roleCell}>
-                          <span
-                            className={`${styles.roleBadge} ${
-                              row.role === 'admin' ? styles.roleAdmin : styles.roleUser
-                            }`}
-                          >
-                            {row.role === 'admin' ? 'Admin' : 'User'}
-                          </span>
-                          <select
-                            className={styles.roleSelect}
-                            value={row.role}
-                            disabled={isSelf || savingId !== null}
-                            onChange={(event) => changeRole(row, event.target.value)}
-                            aria-label={`Change role for ${row.email || 'user'}`}
-                            title={isSelf ? 'You cannot change your own role' : undefined}
-                          >
-                            <option value="user">user</option>
-                            <option value="admin">admin</option>
-                          </select>
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {users !== null && users.length > 0 && users.length < totalUsers && (
-          <p className={styles.note}>
-            Showing {users.length} of {totalUsers} users — refine your search to narrow the list.
-          </p>
-        )}
-      </section>
+      {activeTab === 'overview' && <AdminOverview onGo={setActiveTab} />}
+      {activeTab === 'users' && <UserManagement />}
+      {activeTab === 'posts' && <AdminContentManager config={POST_CONFIG} />}
+      {activeTab === 'announcements' && <AdminContentManager config={ANNOUNCEMENT_CONFIG} />}
     </AuthLayout>
+  )
+}
+
+const STAT_CARDS = [
+  { key: 'profiles', label: 'Total users', tab: 'users', icon: UsersIcon },
+  { key: 'posts', label: 'Total posts', tab: 'posts', icon: FileTextIcon },
+  { key: 'announcements', label: 'Announcements', tab: 'announcements', icon: MegaphoneIcon },
+  { key: 'reports', label: 'Reports', tab: 'users', icon: FlagIcon },
+]
+
+function AdminOverview({ onGo }) {
+  const [stats, setStats] = useState({})
+  const [error, setError] = useState(() =>
+    isSupabaseConfigured ? '' : 'Supabase is not configured.',
+  )
+  const [loading, setLoading] = useState(isSupabaseConfigured)
+
+  const load = useCallback(() => {
+    if (!isSupabaseConfigured) return () => {}
+    let active = true
+
+    Promise.all(
+      ['profiles', 'posts', 'announcements', 'reports'].map(async (table) => {
+        try {
+          const { count, error: countError } = await getSupabase()
+            .from(table)
+            .select('id', { count: 'exact', head: true })
+          return [table, countError ? null : (count ?? 0)]
+        } catch {
+          return [table, null]
+        }
+      }),
+    ).then((entries) => {
+      if (!active) return
+      setStats(Object.fromEntries(entries))
+      if (entries.some(([, value]) => value === null)) {
+        setError('Some tables are missing. Run supabase/admin-content-setup.sql first.')
+      }
+      setLoading(false)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const cleanup = load()
+    return cleanup
+  }, [load])
+
+  return (
+    <div className={styles.overviewWrap}>
+      <div className={styles.toolbar}>
+        <h2 className={styles.sectionTitle}>Overview</h2>
+        <button
+          type="button"
+          className={styles.ghostBtn}
+          onClick={() => {
+            setLoading(true)
+            setError('')
+            load()
+          }}
+          disabled={loading}
+        >
+          {loading ? 'Refreshing…' : 'Refresh'}
+        </button>
+      </div>
+
+      {error && <FormAlert variant="info">{error}</FormAlert>}
+
+      <div className={styles.statsGrid}>
+        {STAT_CARDS.map((card) => {
+          const IconComponent = card.icon
+          const value = stats[card.key]
+          return (
+            <button
+              key={card.key}
+              type="button"
+              className={styles.statCard}
+              onClick={() => onGo(card.tab)}
+              title={`Open ${card.label}`}
+            >
+              <span className={styles.statIcon}>
+                <IconComponent size={20} />
+              </span>
+              <div>
+                <span className={styles.statLabel}>{card.label}</span>
+                <span className={styles.statValue}>
+                  {value === undefined ? (loading ? '…' : '—') : value === null ? '—' : value}
+                </span>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }

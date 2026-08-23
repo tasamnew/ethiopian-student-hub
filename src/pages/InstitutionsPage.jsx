@@ -5,6 +5,8 @@ import EmptyState from '../components/EmptyState.jsx'
 import Modal from '../components/Modal.jsx'
 import InstitutionDetails from '../components/InstitutionDetails.jsx'
 import SearchBar from '../components/SearchBar.jsx'
+import AnnouncementsBanner from '../components/announcements/AnnouncementsBanner.jsx'
+import PublicPostsSection from '../components/posts/PublicPostsSection.jsx'
 import { GradCapIcon, ToolsIcon } from '../components/icons.jsx'
 import {
   INSTITUTIONS,
@@ -59,6 +61,8 @@ export default function InstitutionsPage() {
           </div>
         </section>
 
+        <AnnouncementsBanner />
+
         <section id="search-controls" className={styles.controls} aria-label="Search and filters">
           <SearchBar
             value={query}
@@ -106,6 +110,8 @@ export default function InstitutionsPage() {
             )}
           </div>
         )}
+
+        <PublicPostsSection />
       </div>
 
       {selectedInstitution && (
