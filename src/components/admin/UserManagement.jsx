@@ -16,7 +16,7 @@ function sanitizeSearchTerm(term) {
 }
 
 export default function UserManagement() {
-  const { user } = useAuth()
+  const { user, isSuperAdmin } = useAuth()
   // null rows = first load still running; afterwards previous rows stay visible.
   const [users, setUsers] = useState(null)
   const [totalUsers, setTotalUsers] = useState(0)
@@ -131,6 +131,16 @@ export default function UserManagement() {
             <tbody>
               {users.map((row) => {
                 const isSelf = row.id === user.id
+                const targetIsSuper = row.role === 'super_admin'
+                const canEdit = !isSelf && savingId === null && (!targetIsSuper || isSuperAdmin)
+                const badgeClass =
+                  row.role === 'super_admin'
+                    ? styles.roleSuperAdmin
+                    : row.role === 'admin'
+                      ? styles.roleAdmin
+                      : styles.roleUser
+                const badgeLabel =
+                  row.role === 'super_admin' ? 'Super Admin' : row.role === 'admin' ? 'Admin' : 'User'
                 return (
                   <tr key={row.id}>
                     <td data-label="User">
@@ -145,23 +155,26 @@ export default function UserManagement() {
                     <td data-label="Registered">{formatDate(row.created_at)}</td>
                     <td data-label="Role">
                       <span className={styles.roleCell}>
-                        <span
-                          className={`${styles.roleBadge} ${
-                            row.role === 'admin' ? styles.roleAdmin : styles.roleUser
-                          }`}
-                        >
-                          {row.role === 'admin' ? 'Admin' : 'User'}
-                        </span>
+                        <span className={`${styles.roleBadge} ${badgeClass}`}>{badgeLabel}</span>
                         <select
                           className={styles.roleSelect}
                           value={row.role}
-                          disabled={isSelf || savingId !== null}
+                          disabled={!canEdit}
                           onChange={(event) => changeRole(row, event.target.value)}
                           aria-label={`Change role for ${row.email || 'user'}`}
-                          title={isSelf ? 'You cannot change your own role' : undefined}
+                          title={
+                            isSelf
+                              ? 'You cannot change your own role'
+                              : targetIsSuper && !isSuperAdmin
+                                ? 'Only a super admin can change this role'
+                                : undefined
+                          }
                         >
                           <option value="user">user</option>
                           <option value="admin">admin</option>
+                          {(isSuperAdmin || targetIsSuper) && (
+                            <option value="super_admin">super_admin</option>
+                          )}
                         </select>
                       </span>
                     </td>

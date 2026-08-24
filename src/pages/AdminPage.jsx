@@ -91,7 +91,7 @@ const TABS = [
 ]
 
 export default function AdminPage({ onNavigate }) {
-  const { isAdmin } = useAuth()
+  const { isAdmin, isSuperAdmin } = useAuth()
   const [activeTab, setActiveTab] = useState('overview')
 
   if (!isAdmin) return null
@@ -103,9 +103,20 @@ export default function AdminPage({ onNavigate }) {
         <span className={styles.titleRow}>
           <ShieldIcon size={26} />
           Admin Dashboard
+          <span
+            className={`${styles.roleBadge} ${
+              isSuperAdmin ? styles.roleSuperAdmin : styles.roleAdmin
+            }`}
+          >
+            {isSuperAdmin ? 'Super Admin' : 'Admin'}
+          </span>
         </span>
       }
-      subtitle="Manage members and content for the Ethiopian Student Hub."
+      subtitle={
+        isSuperAdmin
+          ? 'Full access — manage members and content, and grant or revoke super admin roles.'
+          : 'Manage members and content for the Ethiopian Student Hub.'
+      }
       onGoHome={() => onNavigate('home')}
       footer={
         <button type="button" className="auth-switch" onClick={() => onNavigate('home')}>

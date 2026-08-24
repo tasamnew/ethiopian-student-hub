@@ -264,6 +264,11 @@
   color: var(--green);
 }
 
+.roleSuperAdmin {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
 .roleUser {
   background: var(--tvet-soft);
   color: var(--tvet);
