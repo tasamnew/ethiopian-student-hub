@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CloseIcon, GradCapIcon, LogoutIcon, MenuIcon, MoonIcon, SunIcon } from './icons.jsx'
 import { getInitials, getUserDisplayName } from '../utils/user.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { hapticLight } from '../lib/native.js'
 import styles from './Navbar.module.css'
 
 const NAV_LINKS = [
@@ -15,6 +16,7 @@ export default function Navbar({ theme, onToggleTheme, onNavigate }) {
   const { user, initializing, isAdmin, profile, signOut } = useAuth()
 
   function closeMenu() {
+    hapticLight()
     setMenuOpen(false)
   }
 
@@ -75,6 +77,7 @@ export default function Navbar({ theme, onToggleTheme, onNavigate }) {
                   className={styles.userChip}
                   onClick={() => {
                     closeMenu()
+                    hapticLight()
                     onNavigate('dashboard')
                   }}
                 >
@@ -103,7 +106,7 @@ export default function Navbar({ theme, onToggleTheme, onNavigate }) {
                   className="btn btn-primary btn-sm"
                   onClick={() => onNavigate('register')}
                 >
-                  Sign up
+                  Register
                 </button>
               </>
             )}

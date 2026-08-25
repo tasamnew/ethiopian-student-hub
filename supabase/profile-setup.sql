@@ -52,11 +52,17 @@ begin
     return coalesce(new, old);
   end if;
 
+  -- Dashboard / SQL Editor sessions connect as postgres and are trusted;
+  -- this guard only applies to website traffic through the API.
+  if current_user in ('postgres', 'supabase_admin') then
+    return new;
+  end if;
+
   select exists (
     select 1
     from public.profiles p
     where p.id = auth.uid()
-      and p.role = 'admin'
+      and p.role in ('admin', 'super_admin')
   )
   into updater_is_admin;
 

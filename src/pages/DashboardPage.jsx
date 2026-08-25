@@ -2,7 +2,7 @@ import { useState } from 'react'
 import AuthLayout from '../components/auth/AuthLayout.jsx'
 import FormAlert from '../components/form/FormAlert.jsx'
 import ProfileCompletion from '../components/ProfileCompletion.jsx'
-import { CheckCircleIcon, LogoutIcon, MailIcon } from '../components/icons.jsx'
+import { CheckCircleIcon, LogoutIcon, MailIcon, ShieldIcon } from '../components/icons.jsx'
 import { getInitials, getUserDisplayName } from '../utils/user.js'
 import { useAuth } from '../hooks/useAuth.js'
 import styles from './DashboardPage.module.css'
@@ -24,7 +24,7 @@ function ChipList({ label, items }) {
 }
 
 export default function DashboardPage({ onNavigate }) {
-  const { user, profile, signOut } = useAuth()
+  const { user, profile, isAdmin, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
 
@@ -162,6 +162,12 @@ export default function DashboardPage({ onNavigate }) {
         <button type="button" className="btn btn-primary" onClick={() => onNavigate('profile')}>
           Edit My Profile
         </button>
+        {isAdmin && (
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate('admin')}>
+            <ShieldIcon size={16} />
+            Admin Dashboard
+          </button>
+        )}
         <button type="button" className="btn btn-primary" onClick={() => onNavigate('home')}>
           Browse Institutions
         </button>

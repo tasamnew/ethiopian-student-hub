@@ -36,3 +36,7 @@ android/app/*.keystore
 
 # Built APKs stay out of git
 *.apk
+
+# Firebase
+.firebase/
+*-debug.log

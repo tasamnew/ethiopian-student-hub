@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { sendChatMessage, AiChatError, isSendableText } from '../../lib/aiChatClient.js'
 import { saveAiExchange } from '../../lib/aiChatStore.js'
-import { AI_PANEL_ID, onAiAssistantCloseRequest } from '../../lib/native.js'
+import { AI_PANEL_ID, onAiAssistantCloseRequest, hapticLight, hapticMedium } from '../../lib/native.js'
 import { CloseIcon, MessageCircleIcon, PlusIcon, SendIcon } from '../icons.jsx'
 import styles from './AiAssistant.module.css'
 
@@ -89,6 +89,7 @@ export default function AiAssistant() {
     async (rawText) => {
       const text = rawText.trim()
       if (!text || sending) return
+      hapticMedium()
 
       setError(null)
       setInput('')
@@ -147,7 +148,7 @@ export default function AiAssistant() {
         type="button"
         ref={launcherRef}
         className={styles.launcher}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => { hapticLight(); setOpen((current) => !current) }}
         aria-expanded={open}
         aria-controls="ai-assistant-panel"
         aria-label={open ? 'Close AI assistant' : 'Open AI assistant'}

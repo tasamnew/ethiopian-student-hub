@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
+import NetworkBanner from './components/NetworkBanner.jsx'
 import InstitutionsPage from './pages/InstitutionsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
@@ -11,7 +12,7 @@ import AiAssistant from './components/ai/AiAssistant.jsx'
 import { useTheme } from './hooks/useTheme.js'
 import { useAuth } from './hooks/useAuth.js'
 import { AuthProvider } from './context/AuthContext.jsx'
-import { isNativeApp, requestCloseAiAssistant } from './lib/native.js'
+import { isNativeApp, requestCloseAiAssistant, hideSplashScreen, setupKeyboard } from './lib/native.js'
 import './App.css'
 
 export default function App() {
@@ -25,7 +26,6 @@ export default function App() {
 function AppShell() {
   const { theme, toggleTheme } = useTheme()
   const { user, initializing, isAdmin, profileLoading } = useAuth()
-  // Real routes live in the pathname (/admin); every other view is state-only.
   const [requestedView, setRequestedView] = useState(() =>
     window.location.pathname === '/admin' ? 'admin' : 'home',
   )
@@ -55,13 +55,11 @@ function AppShell() {
     else if ((requestedView === 'login' || requestedView === 'register') && user) view = 'dashboard'
     else if ((requestedView === 'profile' || requestedView === 'admin') && !user) view = 'login'
     else if (requestedView === 'admin') {
-      // Route guard: only authenticated admins reach the admin dashboard.
       if (!user) view = 'login'
       else if (!profileLoading && !isAdmin) view = 'dashboard'
     }
   }
 
-  // When a non-admin is redirected away from /admin, keep the URL in sync.
   const adminDenied =
     !initializing && !profileLoading && requestedView === 'admin' && (!user || !isAdmin)
 
@@ -93,8 +91,19 @@ function AppShell() {
     navigate('home', { hash: anchor.getAttribute('href').slice(1) })
   }
 
-  // Android hardware back button (native app only): close the AI panel first,
-  // then leave inner views, and only exit when on the home view.
+  // Hide splash screen once the app shell mounts
+  useEffect(() => {
+    hideSplashScreen()
+  }, [])
+
+  // Setup keyboard resize listener on native
+  useEffect(() => {
+    let cleanup = () => {}
+    setupKeyboard().then((fn) => { cleanup = fn })
+    return () => cleanup()
+  }, [])
+
+  // Android hardware back button
   useEffect(() => {
     if (!isNativeApp()) return undefined
     let subscription = null
@@ -118,8 +127,9 @@ function AppShell() {
 
   return (
     <div className="app-shell" onClick={handleShellClick}>
+      <NetworkBanner />
       <Navbar theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />
-      <main>
+      <main style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         {view === 'home' && <InstitutionsPage />}
         {view === 'login' && <LoginPage onNavigate={navigate} />}
         {view === 'register' && <RegisterPage onNavigate={navigate} />}
